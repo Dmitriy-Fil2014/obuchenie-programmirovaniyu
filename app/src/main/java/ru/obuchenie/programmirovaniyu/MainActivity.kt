@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -55,7 +56,15 @@ private fun LearningApp() {
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Column { Text("Обучение", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold); Text("программированию", color = Muted, fontSize = 14.sp) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(color = Color(0xFF9B8CFF), shape = CircleShape, modifier = Modifier.size(44.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("</>", color = Color(0xFF171522), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column { Text("Обучение", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold); Text("программированию", color = Muted, fontSize = 14.sp) }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(horizontalAlignment = Alignment.End) { Surface(color = selectedAccent.copy(alpha = 0.18f), shape = RoundedCornerShape(18.dp)) { Text("◆ $coins", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold) }; Text("Уровень: " + when { coins >= 2000 -> "Мастер"; coins >= 1000 -> "Эксперт"; coins >= 500 -> "Разработчик"; coins >= 150 -> "Практик"; else -> "Новичок" }, color = selectedAccent, fontSize = 10.sp) }
                     Text("🏆", modifier = Modifier.clickable { showAchievements = true }, fontSize = 20.sp)
@@ -259,6 +268,7 @@ private fun ProfessionDetail(p: Profession, onBack: () -> Unit) {
             Section("Проект в портфолио", p.project)
             Section("Вопросы для собеседования", professionInterview(p.name))
             Section("Подготовка к трудоустройству", "Вопросы для технического интервью • алгоритмы по уровню роли • разбор тестовых заданий • резюме и GitHub-портфолио • English for IT • code review и pull requests • командная работа и поиск вакансий")
+            ProfessionalAcademy(p.name)
             Text("Маршрут можно проходить поэтапно. Он не гарантирует трудоустройство: требования зависят от компании и рынка.", color = Muted, fontSize = 12.sp)
         }
     }
