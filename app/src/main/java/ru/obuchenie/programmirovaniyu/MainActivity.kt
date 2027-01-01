@@ -50,13 +50,14 @@ private fun LearningApp() {
     var showAchievements by remember { mutableStateOf(false) }
     var purchased by remember { mutableStateOf(prefs.getStringSet("purchased_themes", emptySet())?.toSet() ?: emptySet()) }
     var selectedTheme by remember { mutableStateOf(prefs.getString("selected_theme", "Фиолетовый") ?: "Фиолетовый") }
+    val selectedAccent = when (selectedTheme) { "Изумрудный" -> Color(0xFF55C9A1); "Синий" -> Color(0xFF68A8F5); "Розовый" -> Color(0xFFEA82B4); else -> Accent }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column { Text("Обучение", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold); Text("программированию", color = Muted, fontSize = 14.sp) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(color = Color(0xFF302A43), shape = RoundedCornerShape(18.dp)) { Text("◆ $coins", Modifier.padding(horizontal = 12.dp, vertical = 9.dp), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold) }
+                    Column(horizontalAlignment = Alignment.End) { Surface(color = selectedAccent.copy(alpha = 0.18f), shape = RoundedCornerShape(18.dp)) { Text("◆ $coins", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold) }; Text("Уровень: " + when { coins >= 2000 -> "Мастер"; coins >= 1000 -> "Эксперт"; coins >= 500 -> "Разработчик"; coins >= 150 -> "Практик"; else -> "Новичок" }, color = selectedAccent, fontSize = 10.sp) }
                     Text("🏆", modifier = Modifier.clickable { showAchievements = true }, fontSize = 20.sp)
                     Text("🛍", modifier = Modifier.clickable { showShop = true }, fontSize = 20.sp)
                 }
@@ -86,7 +87,7 @@ private fun LearningApp() {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Курсы", "Профессии").forEach { label ->
                         val active = tab == label
-                        Surface(color = if (active) Accent else Panel, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).clickable { tab = label }) {
+                        Surface(color = if (active) selectedAccent else Panel, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).clickable { tab = label }) {
                             Text(label, Modifier.padding(13.dp), color = if (active) Color(0xFF171522) else Color.White, fontWeight = FontWeight.SemiBold)
                         }
                     }
