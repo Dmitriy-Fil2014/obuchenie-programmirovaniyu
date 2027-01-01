@@ -191,12 +191,15 @@ private fun CourseHome(onSelect: (Course) -> Unit) {
 
 @Composable
 private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> Unit, onHint: () -> Unit, hint: Boolean, onComplete: (String, Int) -> Unit) {
+    val lessonTitles = remember(course.name) { academyLessonTitles(course.name).ifEmpty { course.modules } }
     var selectedIndex by remember(course.name) { mutableIntStateOf(0) }
-    val module = course.modules[selectedIndex]
+    val safeIndex = selectedIndex.coerceIn(0, lessonTitles.lastIndex)
+    val module = lessonTitles[safeIndex]
+    val lesson = academyLesson(course.name, safeIndex)
     val id = course.name + ":" + module
     val done = id in completed
-    val completedCount = course.modules.count { course.name + ":" + it in completed }
-    val allLessonsDone = completedCount == course.modules.size
+    val completedCount = lessonTitles.count { course.name + ":" + it in completed }
+    val allLessonsDone = completedCount == lessonTitles.size
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text("‹ Назад к курсам", color = Accent, modifier = Modifier.clickable { onBack() })
@@ -204,9 +207,9 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
             Text(course.name, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Text(course.summary, color = Muted)
             Spacer(Modifier.height(6.dp))
-            Text("Траектория обучения", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("Полная академическая программа", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)\n            Text("${lessonTitles.size} последовательных уроков • около 20 минут каждый", color = Muted, fontSize = 12.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                course.modules.forEachIndexed { index, title ->
+                lessonTitles.forEachIndexed { index, title ->
                     val completedNode = course.name + ":" + title in completed
                     val activeNode = selectedIndex == index
                     Surface(color = if (activeNode) Accent else Panel, shape = RoundedCornerShape(12.dp), modifier = Modifier.clickable { selectedIndex = index }) {
@@ -217,8 +220,8 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                     }
                 }
             }
-            LinearProgressIndicator(progress = { completedCount.toFloat() / course.modules.size }, modifier = Modifier.fillMaxWidth(), color = Accent, trackColor = Panel)
-            Text("Пройдено: " + completedCount + " из " + course.modules.size + " уроков", color = Muted, fontSize = 12.sp)
+            LinearProgressIndicator(progress = { completedCount.toFloat() / lessonTitles.size }, modifier = Modifier.fillMaxWidth(), color = Accent, trackColor = Panel)
+            Text("Пройдено: " + completedCount + " из " + lessonTitles.size + " уроков", color = Muted, fontSize = 12.sp)
         }
         item {
             Surface(color = Panel, shape = RoundedCornerShape(16.dp)) {
@@ -228,11 +231,23 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                         Spacer(Modifier.width(10.dp))
                         Text(module, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                     }
-                    Text("Урок • объяснение, пример и практическое задание", color = Muted, fontSize = 12.sp)
-                    OutlinedButton(onClick = onHint) { Text(if (hint) "Скрыть объяснение" else "Дополнительное объяснение") }
-                    if (hint) {
-                        Text("Разбери тему «" + module + "»: сначала определи входные данные и ожидаемый результат, затем изучи конструкцию языка. Измени пример и проверь граничный случай. Подсказка помогает рассуждать, но не показывает готовое решение.", color = Color(0xFFD2D0E0), fontSize = 13.sp)
-                    }
+                    Text("Урок ${safeIndex + 1} из ${lessonTitles.size} • ${lesson.durationMinutes} минут", color = Muted, fontSize = 12.sp)
+                    Text("Цель урока", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(lesson.goal, color = Color(0xFFE1E0E8), fontSize = 14.sp)
+                    Text("Подробное объяснение", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(lesson.explanation, color = Color(0xFFE1E0E8), fontSize = 14.sp)
+                    Text("Пример и разбор", color = Accent, fontWeight = FontWeight.Bold)
+                    Surface(color = Bg, shape = RoundedCornerShape(10.dp)) { Text(lesson.example, Modifier.fillMaxWidth().padding(12.dp), color = Color(0xFFB8D7FF), fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+                    Text("Практика вместе с преподавателем", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(lesson.guidedPractice, color = Color(0xFFE1E0E8), fontSize = 14.sp)
+                    Text("Самостоятельная практика", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(lesson.independentPractice, color = Color(0xFFE1E0E8), fontSize = 14.sp)
+                    Text("Типичные ошибки", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(lesson.commonMistakes, color = Color(0xFFE1E0E8), fontSize = 14.sp)
+                    Text("Проверь себя", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(lesson.knowledgeCheck, color = Color(0xFFE1E0E8), fontSize = 14.sp)
+                    OutlinedButton(onClick = onHint) { Text(if (hint) "Скрыть методику повторения" else "Как закрепить материал") }
+                    if (hint) Text("1. Перескажи объяснение без подсказки. 2. Напиши пример самостоятельно. 3. Измени входные данные. 4. Найди граничный случай. 5. На следующий день повтори тему и объясни её другому человеку.", color = Color(0xFFD2D0E0), fontSize = 13.sp)
                     PracticeCard(course.name, module, id, done, "answer:" + id in completed, onComplete)
                 }
             }
