@@ -159,7 +159,17 @@ private val professions = listOf(
     Profession("IT Project Manager","Планирование, риски, Agile, коммуникация","План проекта и управление изменениями"),
     Profession("Linux / системный администратор","Linux, сети, Bash, SSH, мониторинг","Настройка и документирование сервера"),
     Profession("Network Engineer","TCP/IP, маршрутизация, DNS, безопасность","Схема и конфигурация учебной сети"),
-    Profession("SRE","Linux, observability, SLO, автоматизация, инциденты","Сервис с мониторингом и SLO")
+    Profession("SRE","Linux, observability, SLO, автоматизация, инциденты","Сервис с мониторингом и SLO"),
+    Profession("Python-разработчик","Python, алгоритмы, ООП, FastAPI, SQL, тестирование, Docker","Production API с авторизацией, очередями и мониторингом"),
+    Profession("Java-разработчик","Java, JVM, Spring Boot, SQL, concurrency, тесты","Сервис интернет-магазина на Spring Boot"),
+    Profession("Go-разработчик","Go, goroutines, channels, HTTP, PostgreSQL, observability","Высоконагруженный HTTP-сервис"),
+    Profession("C++ / системный разработчик","C++, память, STL, многопоточность, CMake, профилирование","Системная утилита с тестами и измерением производительности"),
+    Profession("Embedded-разработчик","C/C++, микроконтроллеры, RTOS, UART, SPI, I2C","Прошивка устройства с обработкой датчиков"),
+    Profession("Ruby on Rails разработчик","Ruby, Rails, MVC, ActiveRecord, PostgreSQL, RSpec","Веб-приложение с REST API"),
+    Profession("Unity-разработчик","C#, Unity, физика, анимация, UI, оптимизация","Игровой уровень с сохранением прогресса"),
+    Profession("UX/UI-дизайнер","Исследования, Figma, прототипы, дизайн-системы, доступность","Интерактивный прототип цифрового продукта"),
+    Profession("Product Manager","Исследования рынка, discovery, метрики, roadmap, эксперименты","Product strategy и план развития продукта"),
+    Profession("Blockchain-разработчик","Solidity, EVM, смарт-контракты, тестирование, безопасность","Учебный смарт-контракт с тестами и аудитом")
 )
 
 @Composable
