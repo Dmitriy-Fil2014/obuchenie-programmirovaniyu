@@ -207,7 +207,8 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
             Text(course.name, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Text(course.summary, color = Muted)
             Spacer(Modifier.height(6.dp))
-            Text("Полная академическая программа", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)\n            Text("${lessonTitles.size} последовательных уроков • около 20 минут каждый", color = Muted, fontSize = 12.sp)
+            Text("Полная академическая программа", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("${lessonTitles.size} последовательных уроков • около 20 минут каждый", color = Muted, fontSize = 12.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 lessonTitles.forEachIndexed { index, title ->
                     val completedNode = course.name + ":" + title in completed
