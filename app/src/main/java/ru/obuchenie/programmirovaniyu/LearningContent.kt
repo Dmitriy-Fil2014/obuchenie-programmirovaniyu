@@ -46,10 +46,12 @@ internal fun isAnswerCorrect(input: String, expected: String): Boolean = input.t
 internal fun lessonReward(course: String): Int = if (course == "Rust" || course == "C++") 30 else 15
 
 @Composable
-internal fun PracticeCard(course: String, module: String, id: String, done: Boolean, onComplete: (String, Int) -> Unit) {
+internal fun PracticeCard(course: String, module: String, id: String, done: Boolean, answerRewardDone: Boolean, onComplete: (String, Int) -> Unit) {
     val material = remember(course, module) { practiceMaterial(course, module) }
     var answer by remember(course, module) { mutableStateOf("") }
+    var answeredCorrectly by remember(course, module, answerRewardDone) { mutableStateOf(answerRewardDone) }
     var feedback by remember(course, module) { mutableStateOf<String?>(null) }
+    val taskReward = lessonReward(course)
     Surface(color = Color(0xFF252633), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("Практическое задание", color = Color.White, fontSize = 18.sp)
@@ -58,17 +60,30 @@ internal fun PracticeCard(course: String, module: String, id: String, done: Bool
                 Text(material.code, Modifier.fillMaxWidth().padding(11.dp), color = Color(0xFFB9DDB8), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             }
             Text(material.question, color = Color.White)
-            OutlinedTextField(value = answer, onValueChange = { answer = it; feedback = null }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Твой ответ") }, keyboardOptions = KeyboardOptions.Default)
+            OutlinedTextField(value = answer, onValueChange = { answer = it; answeredCorrectly = false; feedback = null }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Твой ответ") }, keyboardOptions = KeyboardOptions.Default)
             OutlinedButton(onClick = { feedback = material.hint }, modifier = Modifier.fillMaxWidth()) { Text("Подсказка") }
             Button(onClick = {
                 if (isAnswerCorrect(answer, material.expected)) {
-                    val reward = lessonReward(course)
-                    if (!done) onComplete(id, reward)
-                    feedback = if (done) "Верно! Этот урок уже был засчитан." else "Верно! +" + reward + " Кодкоинов."
-                } else feedback = "Пока неверно. Перечитай материал и попробуй ещё раз."
-            }, modifier = Modifier.fillMaxWidth()) { Text(if (done) "Проверить ещё раз" else "Проверить ответ") }
-            feedback?.let { Text(it, color = if (it.startsWith("Верно")) Color(0xFF76D6A5) else Color(0xFFFFD66B), fontSize = 13.sp) }
-            if (done) Text("Награда за этот урок уже получена и не начисляется повторно.", color = Color(0xFF76D6A5), fontSize = 12.sp)
+                    answeredCorrectly = true
+                    if (!answerRewardDone) {
+                        onComplete("answer:" + id, 5)
+                        feedback = "Ответ верный! +5 Кодкоинов. Теперь заверши задание."
+                    } else feedback = "Ответ верный. Бонус за правильный ответ уже получен."
+                } else {
+                    answeredCorrectly = false
+                    feedback = "Пока неверно. Перечитай материал и попробуй ещё раз."
+                }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Проверить ответ • +5") }
+            Button(onClick = {
+                if (answeredCorrectly && !done) {
+                    onComplete(id, taskReward)
+                    feedback = "Задание выполнено! +" + taskReward + " Кодкоинов."
+                }
+            }, enabled = answeredCorrectly && !done, modifier = Modifier.fillMaxWidth()) {
+                Text(if (done) "Задание выполнено" else "Завершить задание • +" + taskReward)
+            }
+            feedback?.let { Text(it, color = if (it.startsWith("Ответ верный") || it.startsWith("Задание выполнено")) Color(0xFF76D6A5) else Color(0xFFFFD66B), fontSize = 13.sp) }
+            if (done) Text("Награда за задание уже получена и не начисляется повторно.", color = Color(0xFF76D6A5), fontSize = 12.sp)
         }
     }
 }
