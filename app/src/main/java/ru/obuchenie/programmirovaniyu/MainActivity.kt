@@ -172,38 +172,60 @@ private fun CourseHome(onSelect: (Course) -> Unit) {
 
 @Composable
 private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> Unit, onHint: () -> Unit, hint: Boolean, onComplete: (String, Int) -> Unit) {
+    var selectedIndex by remember(course.name) { mutableIntStateOf(0) }
+    val module = course.modules[selectedIndex]
+    val id = course.name + ":" + module
+    val done = id in completed
+    val completedCount = course.modules.count { course.name + ":" + it in completed }
+    val allLessonsDone = completedCount == course.modules.size
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("‹ Назад", color = Accent, modifier = Modifier.clickable { onBack() }); Spacer(Modifier.height(12.dp)); Text(course.name, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold); Text(course.summary, color = Muted); Spacer(Modifier.height(8.dp)); Text("Траектория обучения", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
-        items(course.modules) { module ->
-            val id = course.name + ":" + module
-            val done = id in completed
-            Surface(color = Panel, shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(15.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { Text(if (done) "✓" else "○", color = if (done) Color(0xFF76D6A5) else Accent); Spacer(Modifier.width(10.dp)); Text(module, color = Color.White, fontWeight = FontWeight.SemiBold) }
-                    Text("Урок • теория, пример и практическое задание", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 24.dp, top = 4.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = onHint) { Text("Объяснение") }
+        item {
+            Text("‹ Назад к курсам", color = Accent, modifier = Modifier.clickable { onBack() })
+            Spacer(Modifier.height(10.dp))
+            Text(course.name, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text(course.summary, color = Muted)
+            Spacer(Modifier.height(6.dp))
+            Text("Траектория обучения", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                course.modules.forEachIndexed { index, title ->
+                    val completedNode = course.name + ":" + title in completed
+                    val activeNode = selectedIndex == index
+                    Surface(color = if (activeNode) Accent else Panel, shape = RoundedCornerShape(12.dp), modifier = Modifier.clickable { selectedIndex = index }) {
+                        Row(Modifier.padding(horizontal = 11.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (completedNode) "✓ " else (index + 1).toString() + " ", color = if (activeNode) Bg else if (completedNode) Color(0xFF76D6A5) else Muted, fontSize = 12.sp)
+                            Text(title, color = if (activeNode) Bg else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
+                }
+            }
+            LinearProgressIndicator(progress = { completedCount.toFloat() / course.modules.size }, modifier = Modifier.fillMaxWidth(), color = Accent, trackColor = Panel)
+            Text("Пройдено: " + completedCount + " из " + course.modules.size + " уроков", color = Muted, fontSize = 12.sp)
+        }
+        item {
+            Surface(color = Panel, shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (done) "✓" else "○", color = if (done) Color(0xFF76D6A5) else Accent)
+                        Spacer(Modifier.width(10.dp))
+                        Text(module, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                    }
+                    Text("Урок • объяснение, пример и практическое задание", color = Muted, fontSize = 12.sp)
+                    OutlinedButton(onClick = onHint) { Text(if (hint) "Скрыть объяснение" else "Дополнительное объяснение") }
                     if (hint) {
-                        Spacer(Modifier.height(8.dp))
-                        Text("Разберись с темой «$module». Сначала сформулируй задачу своими словами, затем изучи синтаксис и посмотри небольшой пример. Попробуй изменить пример и проверь, как меняется результат. Подсказка не показывает готовое решение.", color = Color(0xFFD2D0E0), fontSize = 13.sp)
-                        Text("Мини-пример", color = Accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                        Text(" // изучи тему и попробуй самостоятельно", color = Color(0xFFB8D7B5), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                        Text("Разбери тему «" + module + "»: сначала определи входные данные и ожидаемый результат, затем изучи конструкцию языка. Измени пример и проверь граничный случай. Подсказка помогает рассуждать, но не показывает готовое решение.", color = Color(0xFFD2D0E0), fontSize = 13.sp)
                     }
                     PracticeCard(course.name, module, id, done, onComplete)
                 }
             }
         }
         item {
-            val allLessonsDone = course.modules.all { course.name + ":" + it in completed }
             if (allLessonsDone) {
                 val projectId = "project:" + course.name
                 val courseId = "course:" + course.name
                 Surface(color = Panel, shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Итоговый мини-проект", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Text("Собери небольшой самостоятельный проект по темам курса. Добавь README с целью, инструкцией запуска и примерами использования. Проверь основные сценарии перед отметкой о завершении.", color = Color(0xFFE1E0E8), fontSize = 13.sp)
+                        Text("Собери самостоятельный проект по темам курса. Добавь README с целью, инструкцией запуска и примерами использования. Проверь основные сценарии перед отметкой о завершении.", color = Color(0xFFE1E0E8), fontSize = 13.sp)
                         Button(onClick = { onComplete(projectId, 100) }, enabled = projectId !in completed, modifier = Modifier.fillMaxWidth()) { Text(if (projectId in completed) "Проект отмечен" else "Завершить мини-проект • +100") }
                         Button(onClick = { onComplete(courseId, 500) }, enabled = courseId !in completed, modifier = Modifier.fillMaxWidth()) { Text(if (courseId in completed) "Курс завершён • награда получена" else "Завершить курс • +500") }
                     }
