@@ -1,0 +1,58 @@
+package ru.obuchenie.programmirovaniyu
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private data class PracticeMaterial(val explanation: String, val code: String, val question: String, val expected: String, val hint: String)
+
+private fun practiceMaterial(course: String, module: String): PracticeMaterial = when {
+    course == "Python" && module.startsWith("Переменные") -> PracticeMaterial("Переменная связывает имя со значением. int — целое число, float — дробное, str — строка, bool — логическое значение. Функция type() возвращает тип объекта.", "age = 14\nname = \"Mira\"\nprint(type(age))", "Какой встроенной функцией Python можно вывести тип переменной?", "type", "Посмотри на последнюю строку примера.")
+    course == "Python" && module.startsWith("Условия") -> PracticeMaterial("if/elif/else выбирают ветвь. for перебирает последовательность, while повторяется, пока условие истинно. После условия ставится двоеточие, тело выделяется отступом.", "score = 8\nif score >= 5:\n    print(\"Сдано\")", "Какое ключевое слово начинает условную конструкцию?", "if", "Это короткое английское слово в начале примера.")
+    course == "Python" && module.startsWith("Функции") -> PracticeMaterial("Функция объявляется через def. Параметры принимают данные, return возвращает результат. Модули позволяют разделять программу на файлы.", "def double(x):\n    return x * 2", "Какое ключевое слово объявляет функцию в Python?", "def", "Посмотри на первую строку примера.")
+    course == "Kotlin" && module.startsWith("Основы") -> PracticeMaterial("val создаёт неизменяемую переменную, var — изменяемую. Тип часто выводится автоматически. println выводит значение.", "val name = \"Аня\"\nvar points = 10\nprintln(name)", "Какое ключевое слово используют для неизменяемой переменной?", "val", "В примере оно стоит перед name.")
+    course == "Kotlin" && module.startsWith("Null") -> PracticeMaterial("Тип String? допускает null. Оператор ?. безопасно обращается к свойству, ?: задаёт значение по умолчанию. Оператор !! может привести к аварии.", "val name: String? = null\nval size = name?.length ?: 0", "Какой оператор задаёт значение по умолчанию при null?", "?:", "Это два символа: вопросительный знак и двоеточие.")
+    course == "JavaScript" -> PracticeMaterial("const объявляет привязку, которую нельзя переназначить, let — изменяемую. Массивы хранят последовательности, объекты — свойства, функции описывают действия.", "const title = \"Привет\";\nconsole.log(title);", "Какое ключевое слово используют для переменной без переназначения?", "const", "В примере это первое слово.")
+    course == "HTML" -> PracticeMaterial("HTML описывает структуру и смысл содержимого. Используй заголовки по порядку, ссылки для переходов, кнопки для действий и label для подписей полей.", "<main>\n  <h1>Моё портфолио</h1>\n  <p>Привет!</p>\n</main>", "Какой тег обозначает основное содержимое страницы?", "main", "Ответ — имя семантического тега без скобок.")
+    course == "CSS" -> PracticeMaterial("CSS-правило состоит из селектора и деклараций. Box model включает content, padding, border и margin. Flexbox помогает размещать элементы в одном измерении.", ".card {\n  display: flex;\n  gap: 12px;\n}", "Какое значение display включает Flexbox?", "flex", "Посмотри на значение свойства display.")
+    course == "Git и GitHub" && module.startsWith("init") -> PracticeMaterial("git init создаёт репозиторий, git add помещает файлы в staging area, git commit сохраняет подготовленный снимок в историю.", "git init\ngit add .\ngit commit -m \"Первый коммит\"", "Какая команда сохраняет подготовленные изменения в истории?", "git commit", "Это команда из третьей строки.")
+    course == "Git и GitHub" && module.startsWith("Ветки") -> PracticeMaterial("Ветка — отдельная линия разработки. Создай её для задачи, сделай коммиты и объедини результат после проверки. Конфликты нужно разрешать вручную.", "git switch -c feature/profile\ngit switch main\ngit merge feature/profile", "Как называется команда объединения ветки?", "git merge", "Посмотри на последнюю команду примера.")
+    course == "Основы Linux" -> PracticeMaterial("pwd показывает текущий каталог, ls — содержимое, cd меняет каталог, mkdir создаёт папку. Абсолютный путь начинается с /, домашний каталог обозначается ~.", "pwd\nmkdir practice\ncd practice", "Какой командой создать каталог?", "mkdir", "Вспомни вторую строку примера.")
+    course.contains("нейросет") -> PracticeMaterial("Хороший промт задаёт цель, контекст, ограничения, формат и критерии проверки. Языковая модель генерирует текст по контексту, поэтому её ответ нужно проверять.", "Роль: наставник по Python\nЗадача: объяснить циклы\nФормат: 3 пункта и пример\nОграничение: без готового решения", "Как называется часть промта, задающая структуру ответа?", "формат", "Подсказка есть в строке, начинающейся с «Формат».")
+    course.contains("ИИ-агента") -> PracticeMaterial("Учебная архитектура агента включает цель, состояние, план, выбор инструмента, наблюдение результата и решение о следующем шаге. Инструменты должны иметь минимальные права.", "Цель → план → инструмент → результат → проверка", "Как называется этап получения результата после вызова инструмента?", "наблюдение", "Это этап после инструмента и перед следующим решением.")
+    else -> PracticeMaterial("Изучи назначение темы, основные понятия и ограничения. Начни с минимального примера, проследи входные данные и результат. Затем измени один элемент и проверь поведение.", "// Минимальный учебный пример\n// 1. Подготовь входные данные\n// 2. Выполни действие\n// 3. Проверь результат", "Что следует сделать после изменения примера, чтобы убедиться в корректности?", "проверить", "Подумай о проверке результата после изменения кода.")
+}
+
+@Composable
+internal fun PracticeCard(course: String, module: String, id: String, done: Boolean, onComplete: (String, Int) -> Unit) {
+    val material = remember(course, module) { practiceMaterial(course, module) }
+    var answer by remember(course, module) { mutableStateOf("") }
+    var feedback by remember(course, module) { mutableStateOf<String?>(null) }
+    Surface(color = Color(0xFF252633), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("Практическое задание", color = Color.White, fontSize = 18.sp)
+            Text(material.explanation, color = Color(0xFFE1E0E8), fontSize = 13.sp)
+            Surface(color = Color(0xFF11141B), shape = RoundedCornerShape(10.dp)) {
+                Text(material.code, Modifier.fillMaxWidth().padding(11.dp), color = Color(0xFFB9DDB8), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            }
+            Text(material.question, color = Color.White)
+            OutlinedTextField(value = answer, onValueChange = { answer = it; feedback = null }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Твой ответ") }, keyboardOptions = KeyboardOptions.Default)
+            OutlinedButton(onClick = { feedback = material.hint }, modifier = Modifier.fillMaxWidth()) { Text("Подсказка") }
+            Button(onClick = {
+                if (answer.trim().equals(material.expected, ignoreCase = true)) {
+                    if (!done) onComplete(id, 15)
+                    feedback = if (done) "Верно! Этот урок уже был засчитан." else "Верно! +15 Кодкоинов."
+                } else feedback = "Пока неверно. Перечитай материал и попробуй ещё раз."
+            }, modifier = Modifier.fillMaxWidth()) { Text(if (done) "Проверить ещё раз" else "Проверить ответ") }
+            feedback?.let { Text(it, color = if (it.startsWith("Верно")) Color(0xFF76D6A5) else Color(0xFFFFD66B), fontSize = 13.sp) }
+            if (done) Text("Награда за этот урок уже получена и не начисляется повторно.", color = Color(0xFF76D6A5), fontSize = 12.sp)
+        }
+    }
+}
