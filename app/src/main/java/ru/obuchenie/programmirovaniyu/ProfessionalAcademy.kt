@@ -60,8 +60,31 @@ private val roleTopics = mapOf(
 
 private fun topicsFor(profession: String): List<String> {
     if (profession.contains("Python", true)) return pythonTitles
-    val key = roleTopics.keys.firstOrNull { profession.contains(it.substringBefore(" ")) || it.contains(profession, true) }
-        ?: when {
+    val key = when {
+            profession.contains("QA Automation", true) -> "QA Automation Engineer"
+            profession.contains("Data Engineer", true) -> "Data Engineer"
+            profession.contains("Data Scientist", true) -> "Data Scientist"
+            profession.contains("Generative", true) -> "Generative AI Engineer"
+            profession.contains("Computer Vision", true) -> "AI / ML Engineer"
+            profession.contains("MLOps", true) -> "DevOps / Cloud Engineer"
+            profession.contains("SRE", true) -> "DevOps / Cloud Engineer"
+            profession.contains("Software Architect", true) || profession.contains("Tech Lead", true) -> "Backend-разработчик"
+            profession.contains("Business", true) || profession.contains("Бизнес", true) -> "Системный аналитик"
+            profession.contains("Network", true) || profession.contains("Linux", true) -> "DevOps / Cloud Engineer"
+            profession.contains("Pentester", true) || profession.contains("безопас", true) -> "Кибербезопасность / Pentester"
+            profession.contains("Project Manager", true) -> "IT Project Manager"
+            profession.contains("Frontend", true) -> "Frontend-разработчик"
+            profession.contains("Backend", true) -> "Backend-разработчик"
+            profession.contains("Full-stack", true) -> "Full-stack-разработчик"
+            profession.contains("Android", true) -> "Android-разработчик"
+            profession.contains("iOS", true) -> "iOS-разработчик"
+            profession.contains("QA", true) -> "QA Engineer"
+            profession.contains("Data", true) -> "Data Scientist"
+            profession.contains("AI", true) -> "AI / ML Engineer"
+            else -> "Backend-разработчик"
+        }
+    /* explicit role mapping above keeps similar role names on their own syllabus */
+    val ignoredLegacyMapping = when {
             profession.contains("Frontend", true) -> "Frontend-разработчик"
             profession.contains("Backend", true) -> "Backend-разработчик"
             profession.contains("Full-stack", true) -> "Full-stack-разработчик"
@@ -80,7 +103,7 @@ private fun topicsFor(profession: String): List<String> {
             else -> "Backend-разработчик"
         }
     val specific = roleTopics[key] ?: roleTopics["Backend-разработчик"]!!
-    val filler = listOf("Разбор реального кейса", "Проектирование решения", "Практика чтения чужого кода", "Рефакторинг учебного решения", "Диагностика типовой ошибки", "Сравнение альтернатив", "Проверка граничных случаев", "Мини-проект модуля", "Code review решения", "Разбор вопроса интервью")
+    val filler = listOf("Разбор реального кейса", "Проектирование решения", "Практика чтения чужого кода", "Рефакторинг учебного решения", "Диагностика типовой ошибки", "Сравнение альтернатив", "Проверка граничных случаев", "Мини-проект модуля", "Code review решения", "Разбор вопроса интервью", "Разбор архитектурного компромисса", "Работа с техническим долгом", "Планирование итерации", "Проверка отказоустойчивости", "Профилирование и поиск узкого места", "Документирование интерфейса модуля", "Командная задача и интеграция", "Подготовка релизного чек-листа", "Разбор инцидента и postmortem", "Итоговая практическая работа")
     return (commonTopics + specific + filler).take(70)
 }
 
