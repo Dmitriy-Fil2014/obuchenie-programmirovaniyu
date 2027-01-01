@@ -233,7 +233,9 @@ private fun ProfessionDetail(p: Profession, onBack: () -> Unit) {
             Text("‹ Назад", color = Accent, modifier = Modifier.clickable { onBack() })
             Spacer(Modifier.height(12.dp)); Text(p.name, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Section("Технологии и навыки", p.path)
+            Section("Пошаговая траектория", professionRoadmap(p.name))
             Section("Проект в портфолио", p.project)
+            Section("Вопросы для собеседования", professionInterview(p.name))
             Section("Подготовка к трудоустройству", "Вопросы для технического интервью • алгоритмы по уровню роли • разбор тестовых заданий • резюме и GitHub-портфолио • English for IT • code review и pull requests • командная работа и поиск вакансий")
             Text("Маршрут можно проходить поэтапно. Он не гарантирует трудоустройство: требования зависят от компании и рынка.", color = Muted, fontSize = 12.sp)
         }
