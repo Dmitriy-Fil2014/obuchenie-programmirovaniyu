@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -37,11 +38,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun LearningApp() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("learning_progress", android.content.Context.MODE_PRIVATE) }
     var tab by remember { mutableStateOf("Курсы") }
     var selected by remember { mutableStateOf<Course?>(null) }
     var showProfession by remember { mutableStateOf<Profession?>(null) }
-    var coins by remember { mutableIntStateOf(0) }
-    var completed by remember { mutableStateOf(setOf<String>()) }
+    var coins by remember { mutableIntStateOf(prefs.getInt("coins", 0)) }
+    var completed by remember { mutableStateOf(prefs.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet()) }
     var expandedHint by remember { mutableStateOf(false) }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
@@ -51,7 +54,13 @@ private fun LearningApp() {
                 Surface(color = Color(0xFF302A43), shape = RoundedCornerShape(18.dp)) { Text("◆ $coins", Modifier.padding(horizontal = 14.dp, vertical = 9.dp), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold) }
             }
             if (selected != null) {
-                CourseDetail(selected!!, completed, onBack = { selected = null }, onHint = { expandedHint = !expandedHint }, hint = expandedHint, onComplete = { id, reward -> if (id !in completed) { completed = completed + id; coins += reward } })
+                CourseDetail(selected!!, completed, onBack = { selected = null }, onHint = { expandedHint = !expandedHint }, hint = expandedHint, onComplete = { id, reward ->
+                    if (id !in completed) {
+                        completed = completed + id
+                        coins += reward
+                        prefs.edit().putInt("coins", coins).putStringSet("completed_lessons", completed).apply()
+                    }
+                })
             } else if (showProfession != null) {
                 ProfessionDetail(showProfession!!, onBack = { showProfession = null })
             } else {
@@ -166,7 +175,7 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                 }
             }
         }
-        item { Text("Награда выдаётся один раз за каждый урок. Прогресс хранится в текущем сеансе приложения; постоянное локальное сохранение добавим следующим этапом.", color = Muted, fontSize = 12.sp) }
+        item { Text("Награда выдаётся один раз за каждый урок. Прогресс и баланс Кодкоинов сохраняются локально на устройстве.", color = Muted, fontSize = 12.sp) }
     }
 }
 
