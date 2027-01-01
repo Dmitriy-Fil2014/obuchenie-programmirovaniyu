@@ -214,7 +214,7 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                     if (hint) {
                         Text("Разбери тему «" + module + "»: сначала определи входные данные и ожидаемый результат, затем изучи конструкцию языка. Измени пример и проверь граничный случай. Подсказка помогает рассуждать, но не показывает готовое решение.", color = Color(0xFFD2D0E0), fontSize = 13.sp)
                     }
-                    PracticeCard(course.name, module, id, done, onComplete)
+                    PracticeCard(course.name, module, id, done, "answer:" + id in completed, onComplete)
                 }
             }
         }
