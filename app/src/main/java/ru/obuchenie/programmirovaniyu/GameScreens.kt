@@ -18,7 +18,7 @@ private val GameMuted = Color(0xFF9B9EAE)
 
 @Composable
 internal fun AchievementsScreen(completed: Set<String>, coins: Int, onBack: () -> Unit) {
-    val lessons = completed.count { it.contains(":") && !it.startsWith("project:") && !it.startsWith("course:") }
+    val lessons = completed.count { it.contains(":") && !it.startsWith("answer:") && !it.startsWith("project:") && !it.startsWith("course:") }
     val projects = completed.count { it.startsWith("project:") }
     val coursesDone = completed.count { it.startsWith("course:") }
     val items = listOf(
