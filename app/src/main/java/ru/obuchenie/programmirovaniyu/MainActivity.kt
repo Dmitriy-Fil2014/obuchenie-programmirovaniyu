@@ -288,7 +288,7 @@ private fun ProfessionDetail(p: Profession, onBack: () -> Unit) {
         item {
             Text("‹ Назад", color = Accent, modifier = Modifier.clickable { onBack() })
             Spacer(Modifier.height(12.dp)); Text(p.name, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Section("Технологии и навыки", p.path)
+            Section("Технологии и навыки", academyProfessionTracks.firstOrNull { it.first == p.name }?.second ?: p.path)
             Section("Пошаговая траектория", professionRoadmap(p.name))
             Section("Проект в портфолио", p.project)
             Section("Вопросы для собеседования", professionInterview(p.name))
