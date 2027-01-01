@@ -18,7 +18,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build ARM64 and ARMv7 APKs
-        run: gradle :app:assembleDebug
+        run: gradle :app:testDebugUnitTest :app:assembleDebug
       - name: Verify both architecture APKs
         shell: bash
         run: |
