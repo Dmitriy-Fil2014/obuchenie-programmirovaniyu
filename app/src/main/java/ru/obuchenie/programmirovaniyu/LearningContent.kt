@@ -41,6 +41,10 @@ private fun practiceMaterial(course: String, module: String): PracticeMaterial =
     else -> PracticeMaterial("Изучи назначение темы, основные понятия и ограничения. Начни с минимального примера, проследи входные данные и результат. Затем измени один элемент и проверь поведение.", "// Минимальный учебный пример\n// 1. Подготовь входные данные\n// 2. Выполни действие\n// 3. Проверь результат", "Что следует сделать после изменения примера, чтобы убедиться в корректности?", "проверить", "Подумай о проверке результата после изменения кода.")
 }
 
+internal fun isAnswerCorrect(input: String, expected: String): Boolean = input.trim().equals(expected, ignoreCase = true)
+
+internal fun lessonReward(course: String): Int = if (course == "Rust" || course == "C++") 30 else 15
+
 @Composable
 internal fun PracticeCard(course: String, module: String, id: String, done: Boolean, onComplete: (String, Int) -> Unit) {
     val material = remember(course, module) { practiceMaterial(course, module) }
@@ -57,8 +61,8 @@ internal fun PracticeCard(course: String, module: String, id: String, done: Bool
             OutlinedTextField(value = answer, onValueChange = { answer = it; feedback = null }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Твой ответ") }, keyboardOptions = KeyboardOptions.Default)
             OutlinedButton(onClick = { feedback = material.hint }, modifier = Modifier.fillMaxWidth()) { Text("Подсказка") }
             Button(onClick = {
-                if (answer.trim().equals(material.expected, ignoreCase = true)) {
-                    val reward = if (course == "Rust" || course == "C++") 30 else 15
+                if (isAnswerCorrect(answer, material.expected)) {
+                    val reward = lessonReward(course)
                     if (!done) onComplete(id, reward)
                     feedback = if (done) "Верно! Этот урок уже был засчитан." else "Верно! +" + reward + " Кодкоинов."
                 } else feedback = "Пока неверно. Перечитай материал и попробуй ещё раз."
