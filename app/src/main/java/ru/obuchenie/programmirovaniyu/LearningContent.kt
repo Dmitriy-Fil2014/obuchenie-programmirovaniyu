@@ -47,7 +47,7 @@ internal fun PracticeCard(course: String, module: String, id: String, done: Bool
             OutlinedButton(onClick = { feedback = material.hint }, modifier = Modifier.fillMaxWidth()) { Text("Подсказка") }
             Button(onClick = {
                 if (answer.trim().equals(material.expected, ignoreCase = true)) {
-                    if (!done) onComplete(id, 15)
+                    if (!done) onComplete(id, if (course == "Rust" || course == "C++") 30 else 15)
                     feedback = if (done) "Верно! Этот урок уже был засчитан." else "Верно! +15 Кодкоинов."
                 } else feedback = "Пока неверно. Перечитай материал и попробуй ещё раз."
             }, modifier = Modifier.fillMaxWidth()) { Text(if (done) "Проверить ещё раз" else "Проверить ответ") }
