@@ -175,7 +175,22 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                 }
             }
         }
-        item { Text("Награда выдаётся один раз за каждый урок. Прогресс и баланс Кодкоинов сохраняются локально на устройстве.", color = Muted, fontSize = 12.sp) }
+        item {
+            val allLessonsDone = course.modules.all { course.name + ":" + it in completed }
+            if (allLessonsDone) {
+                val projectId = "project:" + course.name
+                val courseId = "course:" + course.name
+                Surface(color = Panel, shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Итоговый мини-проект", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text("Собери небольшой самостоятельный проект по темам курса. Добавь README с целью, инструкцией запуска и примерами использования. Проверь основные сценарии перед отметкой о завершении.", color = Color(0xFFE1E0E8), fontSize = 13.sp)
+                        Button(onClick = { onComplete(projectId, 100) }, enabled = projectId !in completed, modifier = Modifier.fillMaxWidth()) { Text(if (projectId in completed) "Проект отмечен" else "Завершить мини-проект • +100") }
+                        Button(onClick = { onComplete(courseId, 500) }, enabled = courseId !in completed, modifier = Modifier.fillMaxWidth()) { Text(if (courseId in completed) "Курс завершён • награда получена" else "Завершить курс • +500") }
+                    }
+                }
+            }
+            Text("Награды выдаются один раз. Прогресс и баланс Кодкоинов сохраняются локально на устройстве.", color = Muted, fontSize = 12.sp)
+        }
     }
 }
 
