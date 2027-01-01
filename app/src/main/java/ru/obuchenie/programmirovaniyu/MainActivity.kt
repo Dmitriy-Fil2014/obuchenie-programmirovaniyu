@@ -46,14 +46,33 @@ private fun LearningApp() {
     var coins by remember { mutableIntStateOf(prefs.getInt("coins", 0)) }
     var completed by remember { mutableStateOf(prefs.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet()) }
     var expandedHint by remember { mutableStateOf(false) }
+    var showShop by remember { mutableStateOf(false) }
+    var showAchievements by remember { mutableStateOf(false) }
+    var purchased by remember { mutableStateOf(prefs.getStringSet("purchased_themes", emptySet())?.toSet() ?: emptySet()) }
+    var selectedTheme by remember { mutableStateOf(prefs.getString("selected_theme", "Фиолетовый") ?: "Фиолетовый") }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column { Text("Обучение", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold); Text("программированию", color = Muted, fontSize = 14.sp) }
-                Surface(color = Color(0xFF302A43), shape = RoundedCornerShape(18.dp)) { Text("◆ $coins", Modifier.padding(horizontal = 14.dp, vertical = 9.dp), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(color = Color(0xFF302A43), shape = RoundedCornerShape(18.dp)) { Text("◆ $coins", Modifier.padding(horizontal = 12.dp, vertical = 9.dp), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold) }
+                    Text("🏆", modifier = Modifier.clickable { showAchievements = true }, fontSize = 20.sp)
+                    Text("🛍", modifier = Modifier.clickable { showShop = true }, fontSize = 20.sp)
+                }
             }
-            if (selected != null) {
+            if (showShop) {
+                CosmeticShopScreen(coins, purchased, selectedTheme, onBack = { showShop = false }, onBuy = { theme, price ->
+                    if (theme !in purchased && coins >= price) {
+                        purchased = purchased + theme
+                        selectedTheme = theme
+                        coins -= price
+                        prefs.edit().putStringSet("purchased_themes", purchased).putString("selected_theme", selectedTheme).putInt("coins", coins).apply()
+                    }
+                }, onSelect = { theme -> selectedTheme = theme; prefs.edit().putString("selected_theme", theme).apply() })
+            } else if (showAchievements) {
+                AchievementsScreen(completed, coins, onBack = { showAchievements = false })
+            } else if (selected != null) {
                 CourseDetail(selected!!, completed, onBack = { selected = null }, onHint = { expandedHint = !expandedHint }, hint = expandedHint, onComplete = { id, reward ->
                     if (id !in completed) {
                         completed = completed + id
