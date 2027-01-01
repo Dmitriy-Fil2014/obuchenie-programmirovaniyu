@@ -164,7 +164,6 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onHint) { Text("Объяснение") }
-                        Button(onClick = { onComplete(id, course.reward) }, enabled = !done) { Text(if (done) "Готово" else "Завершить • +${course.reward}") }
                     }
                     if (hint) {
                         Spacer(Modifier.height(8.dp))
@@ -172,6 +171,7 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                         Text("Мини-пример", color = Accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                         Text(" // изучи тему и попробуй самостоятельно", color = Color(0xFFB8D7B5), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                     }
+                    PracticeCard(course.name, module, id, done, onComplete)
                 }
             }
         }
