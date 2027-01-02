@@ -206,7 +206,9 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
     val sectionNumber = if (safeIndex < 20) safeIndex / 10 + 1 else ((safeIndex - 20) / 10 + 3).coerceAtMost(12)
     val practiceUnlocked = completedCount >= 10 && safeIndex >= 10
     val quiz = academyQuiz(course.name, safeIndex)
-    val speechText = listOf("Урок: $module", "Цель: ${lesson.goal}", "Объяснение: ${lesson.explanation}", "Пример: ${lesson.example}", "Типичные ошибки: ${lesson.commonMistakes}", "Итог: ${lesson.knowledgeCheck}").joinToString(". ")
+    val speechParts = mutableListOf("Урок: $module", "Цель: ${lesson.goal}", "Объяснение: ${lesson.explanation}", "Пример: ${lesson.example}", "Типичные ошибки: ${lesson.commonMistakes}", "Итог: ${lesson.knowledgeCheck}")
+    if (practiceUnlocked) { speechParts.add("Практика вместе с преподавателем: ${lesson.guidedPractice}"); speechParts.add("Самостоятельное задание: ${lesson.independentPractice}") }
+    val speechText = speechParts.joinToString(". ")
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text("‹ Назад к курсам", color = Accent, modifier = Modifier.clickable { onBack() })
@@ -258,10 +260,6 @@ private fun CourseDetail(course: Course, completed: Set<String>, onBack: () -> U
                     } else {
                         Text("Практические задания откроются после прохождения первых 10 уроков.", color = Muted, fontSize = 13.sp)
                     }
-                    Text("Типичные ошибки", color = Accent, fontWeight = FontWeight.Bold)
-                    Text(lesson.commonMistakes, color = Color(0xFFE1E0E8), fontSize = 14.sp)
-                    Text("Проверь себя", color = Accent, fontWeight = FontWeight.Bold)
-                    Text(lesson.knowledgeCheck, color = Color(0xFFE1E0E8), fontSize = 14.sp)
                     OutlinedButton(onClick = onHint) { Text(if (hint) "Скрыть методику повторения" else "Как закрепить материал") }
                     if (hint) Text("1. Перескажи объяснение без подсказки. 2. Напиши пример самостоятельно. 3. Измени входные данные. 4. Найди граничный случай. 5. На следующий день повтори тему и объясни её другому человеку.", color = Color(0xFFD2D0E0), fontSize = 13.sp)
                     Text("Финальная проверка: выбери правильный ответ или ответы", color = Accent, fontWeight = FontWeight.Bold)
