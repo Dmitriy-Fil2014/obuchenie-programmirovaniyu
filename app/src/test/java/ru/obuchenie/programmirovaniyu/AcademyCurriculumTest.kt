@@ -35,4 +35,19 @@ class AcademyCurriculumTest {
         assertTrue(lesson.commonMistakes.isNotBlank())
         assertTrue(lesson.knowledgeCheck.isNotBlank())
     }
+    @Test
+    fun everyLessonHasAnEndOfLessonMultipleChoiceQuiz() {
+        listOf("Python", "Java", "C++", "C#", "Kotlin", "JavaScript").forEach { language ->
+            val quiz = academyQuiz(language, 0)
+            assertTrue(quiz.question.isNotBlank())
+            assertTrue(quiz.options.size >= 3)
+            assertTrue(quiz.correctIndexes.isNotEmpty())
+            assertTrue(quiz.correctIndexes.all { it in quiz.options.indices })
+            val laterQuiz = academyQuiz(language, 25)
+            assertTrue(laterQuiz.question.isNotBlank())
+            assertTrue(laterQuiz.options.size >= 3)
+            assertTrue(laterQuiz.correctIndexes.isNotEmpty())
+        }
+    }
+
 }
