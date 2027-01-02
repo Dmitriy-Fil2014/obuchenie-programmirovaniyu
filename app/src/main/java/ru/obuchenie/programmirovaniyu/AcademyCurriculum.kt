@@ -168,6 +168,7 @@ private val languageTopics = mapOf(
 "Internationalization API",
 "Мониторинг ошибок и source maps",
 "Итоговый аудит веб-приложения"
+    )
 )
 
 private val lessonDetails = mapOf(
