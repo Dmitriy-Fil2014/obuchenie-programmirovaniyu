@@ -120,7 +120,7 @@ private val languageTopics = mapOf(
 "Records и immutable collections",
 "Span<T> и работа без лишних аллокаций",
 "Reflection и source generators",
-"Minimal APIs и endpoint filters",
+"Minimal APIs: versioning и OpenAPI",
 "BackgroundService и hosted services",
 "Health checks и readiness probes",
 "Rate limiting и resilience",
@@ -128,7 +128,7 @@ private val languageTopics = mapOf(
 "Итоговый аудит .NET-проекта"
 ),
 "Kotlin" to listOf(
-"Первая программа Kotlin и main","Kotlin compiler, JVM и Gradle","Файлы .kt и структура проекта","val, var и присваивание","Базовые типы и вывод типов","Строки и шаблоны строк","Nullable-типы и безопасный вызов","Преобразование типов и проверки","Условия if и when","Циклы и диапазоны",
+"Первая программа Kotlin и main","Kotlin compiler, JVM и Gradle","Файлы .kt и структура проекта","Переменные val и var: неизменяемость и присваивание","Базовые типы и вывод типов","Строки и шаблоны строк","Nullable-типы и безопасный вызов","Преобразование типов и проверки","Условия if и when","Циклы и диапазоны",
 "Массивы и коллекции","List, MutableList, Set и Map","Функции и параметры","Именованные аргументы и значения по умолчанию","Однострочные и локальные функции","Лямбды и функциональные типы","Коллекционные операции map/filter","Классы и экземпляры","Конструкторы и свойства","Data class и копирование",
 "Объекты object и companion object","Наследование и open","Интерфейсы и делегирование","Sealed class и sealed interface","Enum и when без пропусков","Extension functions","Generics и variance","Исключения и Result","Scope functions let/apply/run/also","Пакеты и visibility modifiers",
 "Работа с файлами и Path","JSON и сериализация kotlinx","Тестирование Kotlin и JUnit","Корoutines: suspend и structured concurrency","CoroutineScope и Job","Dispatchers и переключение контекста","Отмена и обработка ошибок coroutine","Flow и холодные потоки","StateFlow и SharedFlow","Потоки и безопасность данных",
